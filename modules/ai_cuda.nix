@@ -8,6 +8,7 @@
         pkgs-unstable.llama-cpp
         pkgs-unstable.stable-diffusion-cpp
         pkgs-unstable.llama-swap
+        pkgs-unstable.seppia
     ];
     services.ollama = {
      enable = true;

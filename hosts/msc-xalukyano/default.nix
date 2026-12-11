@@ -1,42 +1,49 @@
-
-{ config, lib, inputs, pkgs, options, username, ... }:
 {
-  imports =
-    [ # Include the results of the hardware scan.
-      ./hardware-configuration.nix
-      # Include modules    
-      ../../modules/common.nix
-      #../../modules/syncthing.nix
-      ../../modules/nvidia-prime-intel.nix
-      #../../modules/gnome-desktop.nix
-      #../../modules/plasma-desktop.nix
-      ../../modules/cinnamon-desktop.nix
-      #../../modules/xfce-desktop.nix
-      ../../modules/desktop.nix
-      ../../modules/games.nix
-      ../../modules/fonts.nix
-      ../../modules/netbird.nix
-      ../../modules/gitea.nix
-      #../../modules/rustdesk-unstable.nix
-      ../../modules/remote.nix
-      ../../modules/virtualisation.nix
-      ../../modules/docker.nix
-      ../../modules/wine.nix
-      ../../modules/ai_cuda.nix
-      ../../modules/ai_agents.nix
-      #../../modules/civ.nix
-      ../../modules/xrdp.nix
-      #../../modules/hermes/hermes-desktop-local.nix 
-      #../../modules/xrdp-wayland.nix
-      #../../modules/n8n.nix
-      #../../modules/adb.nix
-      ../../modules/xray.nix      
-    ];
+  config,
+  lib,
+  inputs,
+  pkgs,
+  options,
+  username,
+  ...
+}: {
+  imports = [
+    # Include the results of the hardware scan.
+    ./hardware-configuration.nix
+    # Include modules
+    ../../modules/common.nix
+    #../../modules/syncthing.nix
+    ../../modules/nvidia-prime-intel.nix
+    #../../modules/gnome-desktop.nix
+    #../../modules/plasma-desktop.nix
+    ../../modules/cinnamon-desktop.nix
+    #../../modules/xfce-desktop.nix
+    ../../modules/desktop.nix
+    ../../modules/games.nix
+    ../../modules/fonts.nix
+    ../../modules/netbird.nix
+    ../../modules/gitea.nix
+    #../../modules/rustdesk-unstable.nix
+    ../../modules/remote.nix
+    ../../modules/virtualisation.nix
+    ../../modules/docker.nix
+    ../../modules/wine.nix
+    ../../modules/ai_cuda.nix
+    ../../modules/ai_agents.nix
+    #../../modules/civ.nix
+    ../../modules/xrdp.nix
+    #../../modules/hermes/hermes-desktop-local.nix
+    #../../modules/xrdp-wayland.nix
+    #../../modules/n8n.nix
+    #../../modules/adb.nix
+    #../../modules/proxy.nix
+    ../../modules/xray.nix
+  ];
 
   system.stateVersion = "26.05";
-  
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
-  
+
+  nix.settings.experimental-features = ["nix-command" "flakes"];
+
   nix.settings.trusted-public-keys = [
     "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
   ];
@@ -44,23 +51,25 @@
   nix.settings.substituters = [
     "https://cache.nixos.org"
   ];
- 
+
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.grub.useOSProber = true;
   boot.loader.efi.canTouchEfiVariables = true;
   # Swappiness to reduce swapfile usage.
-  boot.kernel.sysctl = { "vm.swappiness" = 10;};
-  boot.kernelParams = [ "ipv6.disable=1" ];
+  boot.kernel.sysctl = {"vm.swappiness" = 10;};
+  boot.kernelParams = ["ipv6.disable=1"];
   boot.kernelPackages = pkgs.linuxPackages;
   boot.tmp.useTmpfs = true;
 
   boot.plymouth.enable = false;
 
-  swapDevices = [{
-    device = "/swapfile";
-    size = 32 * 1024;
-  }];
+  swapDevices = [
+    {
+      device = "/swapfile";
+      size = 32 * 1024;
+    }
+  ];
 
   systemd.sleep.settings.Sleep = {
     AllowSuspend = false;
@@ -90,11 +99,11 @@
   services.pulseaudio = {
     enable = true;
     package = pkgs.pulseaudioFull;
-    extraModules = [ pkgs.pulseaudio-module-xrdp ];
+    extraModules = [pkgs.pulseaudio-module-xrdp];
   };
 
   # Disable PipeWire to prevent conflicts
-  services.pipewire.enable = false; 
+  services.pipewire.enable = false;
 
   networking.hostName = "msc-xalukyano"; # Define your hostname.
   networking.networkmanager.enable = true;
@@ -116,29 +125,31 @@
 
   # Allow unfree packages
   nixpkgs.config.nvidia.acceptLicense = true;
-  
+
   programs.nix-ld = {
     enable = true;
-    libraries = options.programs.nix-ld.libraries.default ++ (
-      with pkgs; [
-        glib # libglib-2.0.so.0, libgthread-2.0.so.0
-        zlib 
-        zstd 
-        stdenv.cc.cc 
-        curl 
-        openssl 
-        attr 
-        libssh 
-        bzip2 
-        libxml2 
-        acl 
-        libsodium 
-        util-linux 
-        xz 
-        systemd 
-        libGL
-      ]
-    );
+    libraries =
+      options.programs.nix-ld.libraries.default
+      ++ (
+        with pkgs; [
+          glib # libglib-2.0.so.0, libgthread-2.0.so.0
+          zlib
+          zstd
+          stdenv.cc.cc
+          curl
+          openssl
+          attr
+          libssh
+          bzip2
+          libxml2
+          acl
+          libsodium
+          util-linux
+          xz
+          systemd
+          libGL
+        ]
+      );
     # libraries = with pkgs; [
     #   zlib zstd stdenv.cc.cc curl openssl attr libssh bzip2 libxml2 acl libsodium util-linux xz systemd glib libGL
     # ];
@@ -147,12 +158,11 @@
   nix.gc = {
     automatic = true;
     dates = "weekly";
-    options ="-delete-older-than 7d";
+    options = "-delete-older-than 7d";
   };
 
   #services.xserver.displayManager.defaultSession = "xfce";
   services.xserver.displayManager.startx.enable = true;
-  
+
   services.displayManager.defaultSession = lib.mkForce "cinnamon";
 }
-

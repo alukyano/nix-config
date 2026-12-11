@@ -1,4 +1,4 @@
-{ config, lib, inputs, pkgs, options, username, ... }:
+{ config, lib, inputs, pkgs, pkgs-unstable, options, username, ... }:
 
 {
 
@@ -24,7 +24,7 @@
       ../../modules/docker.nix
       ../../modules/ai_cuda.nix  
       ../../modules/xrdp.nix
-      ../../modules/civ.nix  
+      #../../modules/civ.nix  
       ../../modules/gitea.nix
       #../../modules/n8n.nix
       #../../modules/adb.nix
@@ -124,6 +124,10 @@
       zlib zstd stdenv.cc.cc curl openssl attr libssh bzip2 libxml2 acl libsodium util-linux xz systemd glib libGL
     ];
   };
+
+  environment.systemPackages = with pkgs-unstable; [
+    seppia
+  ];
 
   #environment.systemPackages = with pkgs; [
   #];

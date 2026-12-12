@@ -1,4 +1,4 @@
-{pkgs, pkgs-unstable, ...}: {
+{pkgs, pkgs-unstable, lib, ...}: {
     environment.systemPackages = [
         pkgs-unstable.openai-whisper
         pkgs-unstable.lmstudio
@@ -9,7 +9,7 @@
         #pkgs-unstable.stable-diffusion-cpp
         pkgs-unstable.llama-swap
         pkgs-unstable.seppia
-    ];
+    ] ++ lib.optional (pkgs-unstable ? tela) pkgs-unstable.tela;
   #   services.ollama = {
   #    enable = true;
   #    package = pkgs-unstable.ollama-cuda;

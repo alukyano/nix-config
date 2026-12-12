@@ -129,6 +129,7 @@ outputs = inputs @ {
           inherit specialArgs;
           overlays = [ (import ./overlays/sputnik/llama-cpp.nix)
                        (import ./overlays/sputnik/stable-diffusion-cpp.nix)
+                       (import ./overlays/sputnik/tela.nix)
                        (import ./overlays/seppia.nix)
                        #(import ./overlays/sputnik/civ.nix)
            ]; 

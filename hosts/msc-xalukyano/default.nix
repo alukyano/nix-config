@@ -36,7 +36,7 @@
     #../../modules/xrdp-wayland.nix
     #../../modules/n8n.nix
     #../../modules/adb.nix
-    #../../modules/proxy.nix
+    ../../modules/proxy.nix
     ../../modules/xray.nix
   ];
 

@@ -8,12 +8,12 @@ self: super: {
     }).overrideAttrs
       (oldAttrs: rec {
         pname = "llama-cpp";
-        version = "9884";
+        version = "13171";
         src = super.fetchFromGitHub {
           owner = "ggml-org";
           repo = "llama.cpp";
-          tag = "b${version}"; 
-          hash = "sha256-32kxztIagvzbhiFEYHFas6CripOQViWTgD5ZXHdXkEw=";
+          tag = "b${version}";
+          hash = "sha256-L4VvV1Cl2XAK9nXPfLmAmICfjVYefwpY9ilL+cubOr0=";
           leaveDotGit = true;
           postFetch = ''
             git -C "$out" rev-parse --short HEAD > $out/COMMIT
@@ -21,11 +21,8 @@ self: super: {
           '';
         };
         patches = [ ];
-        #vendorHash = "sha256-mQXFTppDI+KgjpZGU40uNOBGNOuMFKXSj3Qld8lTze4=";
-        #npmRoot = "tools/server/webui";
-        npmRoot = "tools/ui";
-        npmDepsHash = "sha256-X1DZgmhS/zHTqDT5zq0kywwntthcJ9vRXeqyO3zz6UU=";
-        #npmDepsHash = lib.fakeHash;
+        npmRoot = "ui/apps/chat";
+        npmDepsHash = "sha256-DTRhawes52okfj8z8F5fhrU7KeAOUoxyAcb1xaaRyiw=";
 
         npmDeps = super.fetchNpmDeps {
           name = "${pname}-${version}-npm-deps";
@@ -35,44 +32,20 @@ self: super: {
           '';
           hash = npmDepsHash;
         };
-        
-          #prependToVar cmakeFlags "-DLLAMA_BUILD_COMMIT:STRING=$(cat COMMIT)"
-        # prePatch = ''
-        #   touch tools/server/public/index.html.gz
-        # '';
 
-        # preConfigure = ''
-        #   mkdir -p build/tools/ui/dist
-        #   ${super.lib.concatStrings (
-        #     super.lib.mapAttrsToList (name: drv: ''
-        #       cp ${drv} build/tools/ui/dist/${name}
-        #     '') uiAssets
-        #   )}
-        #   export NIX_ENFORCE_NO_NATIVE=0
-        #   ${oldAttrs.preConfigure or ""}
-        # '';
-
-        # preConfigure = ''
-        #   pushd ${npmRoot}
-        #   npm run build
-        #   popd
-        # '';
+        buildInputs = (oldAttrs.buildInputs or []) ++ [ super.cudaPackages.cuda_nvml_dev ];
 
         cmakeFlags = (oldAttrs.cmakeFlags or []) ++ [
           "-DGGML_NATIVE=ON"
-          "-DLLAMA_BUILD_WEBUI=OFF"
+          "-DLLAMA_BUILD_UI=ON"
           "-DGGML_CUDA_FA_ALL_QUANTS=ON"
-          "-DCMAKE_CUDA_ARCHITECTURES=native"
-          "-DGGML_CUDA_ENABLE_UNIFIED_MEMORY=ON"
-          "-DGGML_CUDA_GRAPH=ON"
-          "-DGGML_CUDA_USE_CUBLASLT=ON"
-          "-DGGML_CUDA_FA_ALL_VARIANTS=ON"
+          "-DCMAKE_CUDA_ARCHITECTURES=75;86;120"
+          "-DGGML_CUDA_GRAPHS=ON"
           "-DGGML_AVX512=ON"
           "-DGGML_AVX512_VBMI=ON"
           "-DGGML_AVX512_VNNI=ON"
           "-DGGML_LTO=ON"
           "-DGGML_OPENMP=ON"
-          #"-DBUILD_SHARED_LIBS=OFF"
         ];
       });
 }

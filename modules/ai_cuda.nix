@@ -9,6 +9,7 @@
         #pkgs-unstable.stable-diffusion-cpp
         pkgs-unstable.llama-swap
         pkgs-unstable.seppia
+        pkgs-unstable.seppia-tc
     ] ++ lib.optional (pkgs-unstable ? tela) pkgs-unstable.tela;
   #   services.ollama = {
   #    enable = true;

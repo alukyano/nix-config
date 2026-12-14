@@ -131,6 +131,7 @@ outputs = inputs @ {
                        (import ./overlays/sputnik/stable-diffusion-cpp.nix)
                        (import ./overlays/sputnik/tela.nix)
                        (import ./overlays/seppia.nix)
+                       (import ./overlays/seppia-tc.nix)
                        #(import ./overlays/sputnik/civ.nix)
            ]; 
         };            

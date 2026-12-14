@@ -38,9 +38,15 @@
     "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
   ];
 
-  nix.settings.substituters = [
-    "https://cache.nixos.org"
+  nix.settings = {
+  substituters = [
+    "https://yandex.ru"
+    "https://cache.nixos.org/"
   ];
+  connect-timeout = 10;
+  stalled-download-timeout = 15;
+  download-attempts = 3;
+  };
  
   # Bootloader.  
   boot.loader.systemd-boot.enable = true;

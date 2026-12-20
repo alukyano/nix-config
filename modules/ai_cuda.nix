@@ -10,7 +10,8 @@
         pkgs-unstable.llama-swap
         pkgs-unstable.seppia
         pkgs-unstable.seppia-tc
-    ] ++ lib.optional (pkgs-unstable ? tela) pkgs-unstable.tela;
+    ] ++ lib.optional (pkgs-unstable ? tela) pkgs-unstable.tela
+      ++ lib.optional (pkgs-unstable ? beellama-cpp) pkgs-unstable.beellama-cpp;
   #   services.ollama = {
   #    enable = true;
   #    package = pkgs-unstable.ollama-cuda;

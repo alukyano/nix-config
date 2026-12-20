@@ -1,7 +1,7 @@
 self: super: {
   tela = let
     cudaPackages = super.cudaPackages;
-    version = "0.5.9";
+    version = "0.5.25";
   in
     cudaPackages.backendStdenv.mkDerivation {
       pname = "tela";
@@ -11,7 +11,7 @@ self: super: {
         owner = "sfumato-ai";
         repo = "tela";
         tag = "v${version}";
-        hash = "sha256-c7J6nODRwLV32yDPMxwRNeDbMa7KUBB9J5dEQYS5dEg=";
+        hash = "sha256-tIRAdbURgDtwbrl7FJJPgjNIjFpTQ9maLQETUDt7Qdg=";
       };
 
       # CMakeLists.txt lives in native/, not at the repo root.

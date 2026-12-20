@@ -2,17 +2,17 @@ self: super: {
   # seppia-tc: the timoncool fork of seppia with binary named 'seppiatc'
   seppia-tc = let
     cudaPackages = super.cudaPackages;
-    rev = "a24f3951b48bfc418233e78616c1cb8b9385c7e1";
+    rev = "4a271d3e8c9f6a6d42e63ea36176f5e59ac27f3c";
   in
     cudaPackages.backendStdenv.mkDerivation {
       pname = "seppia";
-      version = "0.6.4-unstable-2026-12-14";
+      version = "0.6.4-unstable-2026-12-17";
 
       src = super.fetchFromGitHub {
         owner = "timoncool";
         repo = "seppia";
         inherit rev;
-        hash = "sha256-O2q2XnIXWUkyW3qXOk6DncyGGPiAt1bsD0jB8j8PhO8=";
+        hash = "sha256-Xxgx0cwncou6MLYykdvBeojN12bWSJzpenDLGSpe/ac=";
       };
 
       nativeBuildInputs = [

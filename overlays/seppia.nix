@@ -1,17 +1,17 @@
 self: super: {
   seppia = let
     cudaPackages = super.cudaPackages;
-    rev = "6270763a4a0c2559a951a10921d7cddbede4c940";
+    version = "0.8.1";
   in
     cudaPackages.backendStdenv.mkDerivation {
       pname = "seppia";
-      version = "0.6.4-unstable-2026-12-10";
+      inherit version;
 
       src = super.fetchFromGitHub {
         owner = "sfumato-ai";
         repo = "seppia";
-        inherit rev;
-        hash = "sha256-lL7ELzR1ApmHcp2D5iHMiQiEL6TUWdn3hfY2ti+4Pv0=";
+        tag = "v${version}";
+        hash = "sha256-uLmoufJMvm3sSDkr7tBBOgBNWDwuGyObpaCnPF11UdA=";
       };
 
       nativeBuildInputs = [

@@ -87,10 +87,10 @@ outputs = inputs @ {
           config = {
             allowUnfree = true;
           };
-          overlays = [ #(import ./overlays/desktop/llama-cpp.nix)
-                       (import ./overlays/desktop/llama-swap.nix)
+          overlays = [ (import ./overlays/desktop/llama-swap.nix)
                        (import ./overlays/desktop/stable-diffusion-cpp.nix)
                        (import ./overlays/desktop/beellama-cpp.nix)
+                       (import ./overlays/desktop/llama-cpp.nix)
                        (import ./overlays/sputnik/tela.nix)
                        (import ./overlays/seppia.nix)
                        (import ./overlays/seppia-tc.nix)

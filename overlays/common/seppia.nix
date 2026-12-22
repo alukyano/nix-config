@@ -1,7 +1,7 @@
 self: super: {
   seppia = let
     cudaPackages = super.cudaPackages;
-    version = "0.8.1";
+    version = "0.8.2";
   in
     cudaPackages.backendStdenv.mkDerivation {
       pname = "seppia";
@@ -11,7 +11,7 @@ self: super: {
         owner = "sfumato-ai";
         repo = "seppia";
         tag = "v${version}";
-        hash = "sha256-uLmoufJMvm3sSDkr7tBBOgBNWDwuGyObpaCnPF11UdA=";
+        hash = "sha256-TdC7kI5VqeeDA9JZ9PZZSCmx+reIIwZokUSR9/B3c8U=";
       };
 
       nativeBuildInputs = [

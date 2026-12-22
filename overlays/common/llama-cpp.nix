@@ -8,12 +8,12 @@ self: super: {
     }).overrideAttrs
       (oldAttrs: rec {
         pname = "llama-cpp";
-        version = "13544";
+        version = "13599";
         src = super.fetchFromGitHub {
           owner = "ggml-org";
           repo = "llama.cpp";
           tag = "b${version}"; 
-          hash = "sha256-+OdVZ0J5RSkTONfQD4REsXW/f2eD+O4NNtAe+l2HDm0=";
+          hash = "sha256-lIlPFgRSsxVcWYUbymDoSB8HImAL6O3/DOHk6725A/o=";
           leaveDotGit = true;
           postFetch = ''
             git -C "$out" rev-parse --short HEAD > $out/COMMIT

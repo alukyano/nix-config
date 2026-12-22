@@ -14,6 +14,12 @@ self: super: {
         hash = "sha256-TdC7kI5VqeeDA9JZ9PZZSCmx+reIIwZokUSR9/B3c8U=";
       };
 
+      # decode_scalar_f32 only handles f32/bf16/f16/fp8, so the ViT-merger
+      # vision loader rejects q8_0 mmproj tensors ("cannot be decoded as
+      # scalar f32") and an F16 mmproj conversion doubles the vision peak the
+      # planner must fit. Add q8_0 dequant so Q8_0 mmproj sidecars load as-is.
+      patches = [ ./seppia-q8_0-decode.patch ];
+
       nativeBuildInputs = [
         super.cmake
         super.ninja

@@ -18,7 +18,16 @@ self: super: {
       # vision loader rejects q8_0 mmproj tensors ("cannot be decoded as
       # scalar f32") and an F16 mmproj conversion doubles the vision peak the
       # planner must fit. Add q8_0 dequant so Q8_0 mmproj sidecars load as-is.
-      patches = [ ./seppia-q8_0-decode.patch ];
+      #
+      # seppia-prefill-scratch: ensure_prefill_scratch regrew the arena with a
+      # move-assign (cuda::Arena(need)), which cudaMallocs the new arena while
+      # the old is still resident. On the 8 GB RTX 5050 that needs the *full*
+      # new size free, so any prompt longer than the first OOMs at arena.cpp:33.
+      # resize() releases first, so only the delta must fit.
+      patches = [
+        ./seppia-q8_0-decode.patch
+        ./seppia-prefill-scratch.patch
+      ];
 
       nativeBuildInputs = [
         super.cmake

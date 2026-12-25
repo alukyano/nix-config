@@ -49,8 +49,8 @@ self: super: {
                    llama-convert-llama-ggml-to-gguf llama-gguf-prompt-cache \
                    llama-repack llama-run; do
           if [ -f "build/bin/$bin" ]; then
-            cp "build/bin/$bin" "$out/bin/ik_${bin}"
-            chmod +x "$out/bin/ik_${bin}"
+            cp "build/bin/$bin" "$out/bin/ik_$bin"
+            chmod +x "$out/bin/ik_$bin"
           fi
         done
       '';

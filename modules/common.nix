@@ -23,6 +23,9 @@
   };
 
   nix.settings.trusted-users = [username];
+  # HTTP/2 multiplexing stalls some downloads/evaluations on this network;
+  # force HTTP/1.1 for all Nix fetches.
+  nix.settings.http2 = false;
     # Set your time zone.
   time.timeZone = "Europe/Moscow";
 

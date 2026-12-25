@@ -131,9 +131,9 @@
     ];
   };
 
-  environment.systemPackages = with pkgs-unstable; [
-    seppia
-  ];
+  #environment.systemPackages = with pkgs-unstable; [
+  #  seppia
+  #];
 
   #environment.systemPackages = with pkgs; [
   #];

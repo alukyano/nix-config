@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  lib,
+  ...
+}: {
   services.xrdp.enable = true;
   services.xrdp.openFirewall = true;
   services.xrdp.audio.enable = true;
@@ -35,12 +39,24 @@
   # sessions share one dconf-service, so per-session profiles are not possible.
   # Neither key is set explicitly in the user dconf database, so these values
   # apply without needing locks.
+  #
+  # The keyboard entry is here rather than only in startwm.sh because Cinnamon's
+  # csd-keyboard plugin re-applies org.cinnamon.desktop.input-sources from dconf
+  # on every session start and overrides the setxkbmap injected into startwm.sh.
+  # Without grp:ctrl_shift_toggle in xkb-options the ru layout is loaded but no
+  # key combination reaches it, so remote sessions stay English-only. sources is
+  # built as a(ss) (array of tuples) on purpose: a plain Nix list serializes to
+  # aas and gsettings then reads the value back as an empty array.
   programs.dconf.profiles.user.databases = [
     {
       settings = {
         "org/cinnamon" = {
           "desktop-effects" = false;
           "startup-animation" = false;
+        };
+        "org/cinnamon/desktop/input-sources" = {
+          sources = lib.gvariant.mkArray (map lib.gvariant.mkTuple [["xkb" "us"] ["xkb" "ru"]]);
+          xkb-options = ["grp:ctrl_shift_toggle" "terminate:ctrl_alt_bksp"];
         };
       };
     }

@@ -1,0 +1,16 @@
+--- a/src/models/qwen35/forward.cpp
++++ b/src/models/qwen35/forward.cpp
+@@ -1712,7 +1712,12 @@
+         need = std::max(need, measure_prefill_scratch_bytes(g, eff_kv));
+     }
+     if (state_->prefill_scratch.capacity_bytes() < need) {
+-        state_->prefill_scratch = cuda::Arena(need);
++        // resize() releases the old arena before cudaMalloc, so regrowth only
++        // needs the *delta* of free VRAM. A move-assign (cuda::Arena(need))
++        // would construct the new arena -- cudaMalloc -- while the old one is
++        // still resident, OOMing on tight cards where free VRAM is smaller than
++        // the full new size even though the delta would fit.
++        state_->prefill_scratch.resize(need);
+         state_->prefill_scratch_cap_bytes = need;
+     }
+     state_->prefill_scratch_hwm = eff_cap;

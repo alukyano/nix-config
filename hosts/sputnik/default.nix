@@ -9,6 +9,7 @@
       ../../modules/nvidia-sputnik.nix
       ../../modules/cinnamon-desktop.nix
       ../../modules/desktop.nix
+      ../../modules/printing.nix
       ../../modules/games.nix
       ../../modules/fonts.nix
       ../../modules/netbird.nix
@@ -42,13 +43,14 @@
 
 
   nix.settings = {
-  substituters = [
-    "https://yandex.ru"
-    "https://cache.nixos.org/"
-  ];
-  connect-timeout = 10;
-  stalled-download-timeout = 15;
-  download-attempts = 3;
+    substituters = [
+      "https://yandex.ru"
+      "https://cache.nixos.org/"
+    ];
+    connect-timeout = 10;
+    stalled-download-timeout = 15;
+    download-attempts = 3;
+    http2 = false;
   };
  
   # Bootloader.  

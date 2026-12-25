@@ -1,72 +1,31 @@
 self: super: {
   llama-cpp =
     (super.llama-cpp.override {
+      # CPU-only build: disable every GPU backend.
       cudaSupport = false;
       rocmSupport = false;
       metalSupport = false;
+      vulkanSupport = false;
+      openclSupport = false;
+      syclSupport = false;
       blasSupport = true;
+      # RPC backend (ggml-rpc-server) for distributed CPU inference.
+      rpcSupport = true;
+      # Build every CPU ISA variant (SSE4.2 -> AVX512 -> AMX) with runtime
+      # dispatch. This enables all CPU optimizations portably and
+      # deterministically, unlike a non-reproducible -march=native build.
+      cpuArchDynamicDispatch = true;
     }).overrideAttrs
       (oldAttrs: rec {
-        pname = "llama-cpp";
-        version = "10373";
+        version = "1.2.0";
         src = super.fetchFromGitHub {
           owner = "ggml-org";
           repo = "llama.cpp";
-          tag = "b${version}"; 
-          hash = "sha256-qdni/G1u05Ln0vMn6+j1VAcZZOIbYG4LpIS9VKKpSKg=";
-          leaveDotGit = true;
-          postFetch = ''
-            git -C "$out" rev-parse --short HEAD > $out/COMMIT
-            find "$out" -name .git -print0 | xargs -0 rm -rf
-          '';
+          tag = "v${version}";
+          hash = "sha256-lXTHl74vx6vzPJnHvajH0CCKd9y0rUM7KJZzZm7UmmM=";
         };
-        patches = [ ];
-        #vendorHash = "sha256-mQXFTppDI+KgjpZGU40uNOBGNOuMFKXSj3Qld8lTze4=";
-        #npmRoot = "tools/server/webui";
-        npmRoot = "tools/ui";
-        npmDepsHash = "sha256-2Q7XhaLAArmviOLdQsNbYTfdyDE5pW9lR26cRHEVl9k=";
-        #npmDepsHash = lib.fakeHash;
-
-        npmDeps = super.fetchNpmDeps {
-          name = "${pname}-${version}-npm-deps";
-          inherit src patches;
-          preBuild = ''
-            pushd ${npmRoot}
-          '';
-          hash = npmDepsHash;
-        };
-        
-          #prependToVar cmakeFlags "-DLLAMA_BUILD_COMMIT:STRING=$(cat COMMIT)"
-        # prePatch = ''
-        #   touch tools/server/public/index.html.gz
-        # '';
-
-        # preConfigure = ''
-        #   mkdir -p build/tools/ui/dist
-        #   ${super.lib.concatStrings (
-        #     super.lib.mapAttrsToList (name: drv: ''
-        #       cp ${drv} build/tools/ui/dist/${name}
-        #     '') uiAssets
-        #   )}
-        #   export NIX_ENFORCE_NO_NATIVE=0
-        #   ${oldAttrs.preConfigure or ""}
-        # '';
-
-        # preConfigure = ''
-        #   pushd ${npmRoot}
-        #   npm run build
-        #   popd
-        # '';
-
-        cmakeFlags = (oldAttrs.cmakeFlags or []) ++ [
-          "-DGGML_NATIVE=ON"
-          "-DLLAMA_BUILD_WEBUI=OFF"
-          "-DGGML_AVX512=ON"
-          "-DGGML_AVX512_VBMI=ON"
-          "-DGGML_AVX512_VNNI=ON"
-          "-DGGML_LTO=ON"
-          "-DGGML_OPENMP=ON"
-          #"-DBUILD_SHARED_LIBS=OFF"
-        ];
+        # The chat UI moved from tools/ui to ui/apps/chat in v1.2.0.
+        npmRoot = "ui/apps/chat";
+        npmDepsHash = "sha256-DTRhawes52okfj8z8F5fhrU7KeAOUoxyAcb1xaaRyiw=";
       });
 }

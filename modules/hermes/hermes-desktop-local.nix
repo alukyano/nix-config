@@ -26,6 +26,9 @@
       base_url = "http://192.168.55.56:9148/v1";
       model = "Qwen3.6-35B-A3B-Uncensored-Genesis-APEX.gguf ";
       models."./Qwen3.6-35B-A3B-Uncensored-Genesis-APEX.gguf".context_length = 262144;
+      # Hermes3.6-35B-A3B "Genesis" Seppia Q4_K requant — served by seppia on the
+      # RTX 5050 (device 2) via scripts/seppia.sh; 256K native context.
+      models."Hermes3.6-35B-A3B-Uncensored-Genesis-Final-Seppia-Q4_K.gguf".context_length = 262144;
     };
 
     toolsets = [ "all" ];

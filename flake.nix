@@ -87,12 +87,13 @@ outputs = inputs @ {
           config = {
             allowUnfree = true;
           };
-          overlays = [ #(import ./overlays/desktop/llama-cpp.nix)
-                       (import ./overlays/desktop/llama-swap.nix)
+          overlays = [ (import ./overlays/desktop/llama-swap.nix)
                        (import ./overlays/desktop/stable-diffusion-cpp.nix)
-                       (import ./overlays/sputnik/tela.nix)
-                       (import ./overlays/seppia.nix)
-                       (import ./overlays/seppia-tc.nix)
+                       (import ./overlays/common/beellama-cpp.nix)
+                       (import ./overlays/common/llama-cpp.nix)
+                       (import ./overlays/common/tela.nix)
+                       (import ./overlays/common/seppia.nix)
+                       (import ./overlays/common/seppia-tc.nix)
                        #(import ./overlays/desktop/civ.nix)
            ]; 
         };            
@@ -129,11 +130,13 @@ outputs = inputs @ {
             allowUnfree = true;
           };
           inherit specialArgs;
-          overlays = [ (import ./overlays/sputnik/llama-cpp.nix)
+          overlays = [ 
                        (import ./overlays/sputnik/stable-diffusion-cpp.nix)
-                       (import ./overlays/sputnik/tela.nix)
-                       (import ./overlays/seppia.nix)
-                       (import ./overlays/seppia-tc.nix)
+                       (import ./overlays/common/beellama-cpp.nix)
+                       (import ./overlays/common/llama-cpp.nix)
+                       (import ./overlays/common/tela.nix)
+                       (import ./overlays/common/seppia.nix)
+                       (import ./overlays/common/seppia-tc.nix)
                        #(import ./overlays/sputnik/civ.nix)
            ]; 
         };            
@@ -168,10 +171,11 @@ outputs = inputs @ {
           config = {
             allowUnfree = true;
           };
-          # overlays = [ (import ./overlays/moon/llama-cpp.nix)
-          #              (import ./overlays/moon/stable-diffusion-cpp.nix)
-          #              (import ./overlays/moon/civ.nix)
-          #]; 
+          overlays = [ (import ./overlays/moon/ik-llama-cpp.nix)
+                       (import ./overlays/moon/llama-cpp.nix)
+                       (import ./overlays/moon/stable-diffusion-cpp.nix)
+                       (import ./overlays/moon/civ.nix)
+          ];
         };          
         specialArgs = {inherit username desktop pkgs-unstable inputs;};
       

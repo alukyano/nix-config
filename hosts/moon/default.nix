@@ -39,13 +39,14 @@
   ];
 
   nix.settings = {
-  substituters = [
-    "https://yandex.ru"
-    "https://cache.nixos.org/"
-  ];
-  connect-timeout = 10;
-  stalled-download-timeout = 15;
-  download-attempts = 3;
+    substituters = [
+      "https://yandex.ru"
+      "https://cache.nixos.org/"
+    ];
+    connect-timeout = 10;
+    stalled-download-timeout = 15;
+    download-attempts = 3;
+    http2 = false;
   };
  
   # Bootloader.  

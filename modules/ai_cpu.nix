@@ -5,6 +5,10 @@
         #pkgs-unstable.koboldcpp
         pkgs-unstable.ollama-cpu
         pkgs-unstable.llama-cpp
+        # ik_llama.cpp fork; binaries installed as ikllama-* so it coexists
+        # with the mainstream llama-cpp above. Defined by the moon overlay
+        # (overlays/moon/ik-llama-cpp.nix) — other hosts would need their own.
+        pkgs-unstable.ik-llama-cpp
         pkgs-unstable.stable-diffusion-cpp
         pkgs-unstable.llama-swap
     ];

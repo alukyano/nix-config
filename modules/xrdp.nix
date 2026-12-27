@@ -32,11 +32,12 @@
     sed -i 's/^max_bpp=.*/max_bpp=24/' $out/xrdp.ini
   '';
 
-  # Cinnamon's window animations and startup fade are rendered on the CPU inside
-  # the xrdp session (xorgxrdp has no GPU), so every animated frame is re-encoded
-  # and sent over the wire. Turning them off removes that load. This is a shared
-  # system dconf database, so it applies to the local session too -- the two
-  # sessions share one dconf-service, so per-session profiles are not possible.
+  # Cinnamon's window animations and startup fade re-render and re-encode every
+  # animated frame, which is still costly inside the xrdp session even with GPU
+  # rendering enabled (see the xorgxrdp overlay below). Turning them off removes
+  # that load. This is a shared system dconf database, so it applies to the local
+  # session too -- the two sessions share one dconf-service, so per-session
+  # profiles are not possible.
   # Neither key is set explicitly in the user dconf database, so these values
   # apply without needing locks.
   #
@@ -67,11 +68,31 @@
   # H.264 (gfx.toml default order is ["H.264", "RFX"]). The NixOS module runs
   # ${pkgs.xrdp} directly in its systemd units, so this has to be an overlay to
   # affect the daemon binary -- services.xrdp.package alone would not.
+  #
+  # nixpkgs also builds xorgxrdp without --enable-glamor (upstream default), so
+  # the DRI3/glamor code paths -- including the DRMDevice/DRI3/DRMAllowList
+  # options in the shipped xorg.conf -- are compiled out and every xrdp session
+  # falls back to llvmpipe even when a real GPU is present. Enable glamor so
+  # sessions render through the i915/amdgpu render node via DRI3. xorgxrdp is
+  # defined inside the xrdp package and its store path is baked into sesman.ini
+  # at build time, so xrdp is rebuilt too (the sed below repoints its [Xorg]
+  # section at the patched xorgxrdp).
   nixpkgs.overlays = [
     (final: prev: {
       xrdp = prev.xrdp.overrideAttrs (old: {
         buildInputs = old.buildInputs ++ [final.x264];
         configureFlags = old.configureFlags ++ ["--enable-x264"];
+        postInstall =
+          old.postInstall
+          + ''
+            sed -i 's#${prev.xrdp.xorgxrdp}#${final.xorgxrdp}#g' $out/etc/xrdp/sesman.ini
+          '';
+      });
+
+      xorgxrdp = prev.xrdp.xorgxrdp.overrideAttrs (old: {
+        # --enable-glamor requires gbm, epoxy and egl (checked in configure.ac).
+        buildInputs = old.buildInputs ++ [final.libgbm final.libepoxy final.mesa];
+        configureFlags = (old.configureFlags or []) ++ ["--enable-glamor"];
       });
     })
   ];

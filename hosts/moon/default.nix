@@ -40,7 +40,7 @@
 
   nix.settings = {
     substituters = [
-      "https://yandex.ru"
+      "https://tsinghua.edu.cn"
       "https://cache.nixos.org/"
     ];
     connect-timeout = 10;

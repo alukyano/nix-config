@@ -27,9 +27,18 @@
     # at a broadband-high ceiling so all links get a sane limit.
     sed -i '/^\[x264\.lan\]/a vbv_max_bitrate = 8_000\nvbv_buffer_size = 800' $out/gfx.toml
 
-    # 32-bit colour triples the pixel data the encoder has to push for no visible
-    # gain on a typical desktop; 24-bit relieves that bandwidth pressure.
-    sed -i 's/^max_bpp=.*/max_bpp=24/' $out/xrdp.ini
+    # Keep the session at 32 bpp. xrdp only negotiates the GFX channel -- and
+    # with it the H.264/RFX codecs -- at 32 bpp; with max_bpp=24 it refuses the
+    # GFX protocol ("server configuration is limited to 24 bpp"), never creates
+    # an encoder, and every session silently falls back to raw bitmap capture
+    # (CC_SIMPLE), which crawls over the link. H.264 then compresses the 32 bpp
+    # surface far below what dropping to 24 bpp ever saved.
+    sed -i 's/^max_bpp=.*/max_bpp=32/' $out/xrdp.ini
+
+    # The NixOS module throws the daemon's logs away (LogFile=/dev/null,
+    # EnableSyslog=false). Send them to the journal instead so codec negotiation
+    # (GFX/H.264/RFX choice, connection type) is visible when debugging.
+    sed -i 's/^EnableSyslog=false/EnableSyslog=true/' $out/xrdp.ini
   '';
 
   # Cinnamon's window animations and startup fade re-render and re-encode every
@@ -69,30 +78,14 @@
   # ${pkgs.xrdp} directly in its systemd units, so this has to be an overlay to
   # affect the daemon binary -- services.xrdp.package alone would not.
   #
-  # nixpkgs also builds xorgxrdp without --enable-glamor (upstream default), so
-  # the DRI3/glamor code paths -- including the DRMDevice/DRI3/DRMAllowList
-  # options in the shipped xorg.conf -- are compiled out and every xrdp session
-  # falls back to llvmpipe even when a real GPU is present. Enable glamor so
-  # sessions render through the i915/amdgpu render node via DRI3. xorgxrdp is
-  # defined inside the xrdp package and its store path is baked into sesman.ini
-  # at build time, so xrdp is rebuilt too (the sed below repoints its [Xorg]
-  # section at the patched xorgxrdp).
+  # The GLAMOR patch (xorgxrdp --enable-glamor + the sesman.ini repoint) lives
+  # in xrdp-moon.nix and applies to moon only; other hosts keep the stock
+  # llvmpipe xorgxrdp.
   nixpkgs.overlays = [
     (final: prev: {
       xrdp = prev.xrdp.overrideAttrs (old: {
         buildInputs = old.buildInputs ++ [final.x264];
         configureFlags = old.configureFlags ++ ["--enable-x264"];
-        postInstall =
-          old.postInstall
-          + ''
-            sed -i 's#${prev.xrdp.xorgxrdp}#${final.xorgxrdp}#g' $out/etc/xrdp/sesman.ini
-          '';
-      });
-
-      xorgxrdp = prev.xrdp.xorgxrdp.overrideAttrs (old: {
-        # --enable-glamor requires gbm, epoxy and egl (checked in configure.ac).
-        buildInputs = old.buildInputs ++ [final.libgbm final.libepoxy final.mesa];
-        configureFlags = (old.configureFlags or []) ++ ["--enable-glamor"];
       });
     })
   ];

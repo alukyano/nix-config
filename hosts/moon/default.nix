@@ -23,7 +23,7 @@
       #../../modules/adb.nix
       ../../modules/wine.nix
       ../../modules/ai_cpu.nix
-      ../../modules/xrdp.nix
+      ../../modules/xrdp-moon.nix
       ../../modules/ai_agents.nix 
       #../../modules/civ.nix
       ../../modules/xray.nix 

@@ -19,6 +19,30 @@
   services.xrdp.extraConfDirCommands = ''
     sed -i '/profile/a setxkbmap -layout us,ru -option grp:ctrl_shift_toggle' $out/startwm.sh
 
+    # startwm.sh and csd-keyboard set the us,ru keymap, but xrdp re-applies the
+    # client's own layout on every connect and clobbers it. mstsc sends
+    # keyboard_type 0x04 / subtype 0x00, which matches no section of
+    # xrdp_keyboard.ini, so the [default] section is used and xorgxrdp installs
+    # a bare single-group keymap with no options -- Cinnamon's tray layout
+    # selector then only calls lock_layout_group, a no-op on one group, so Ru/En
+    # never actually switch. The client keylayout mirrors the Windows input
+    # language (0x409 US, 0x419 Russian), so map BOTH the us and ru keylayouts to
+    # "us,ru" to always get a two-group keymap, and add a section matching the
+    # standard 101/102-key client to supply the toggle options (the [default]
+    # fallback only reads rdp_layouts/layouts_map, never options, so they must
+    # live in a matched section).
+    sed -i 's/^rdp_layout_us=us$/rdp_layout_us=us,ru/' $out/xrdp_keyboard.ini
+    sed -i 's/^rdp_layout_ru=ru$/rdp_layout_ru=us,ru/' $out/xrdp_keyboard.ini
+
+    printf '%s\n' \
+      '[rdp_keyboard_ru]' \
+      'keyboard_type=4' \
+      'keyboard_subtype=1' \
+      'options=grp:ctrl_shift_toggle,terminate:ctrl_alt_bksp' \
+      'rdp_layouts=default_rdp_layouts' \
+      'layouts_map=default_layouts_map' \
+      >> $out/xrdp_keyboard.ini
+
     # The 32 KiB default socket buffers are below the bandwidth-delay product of
     # a gigabit LAN, which can throttle bulk_compression throughput.
     sed -i 's/^#tcp_send_buffer_bytes=.*/tcp_send_buffer_bytes=262144/' $out/xrdp.ini

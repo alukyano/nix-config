@@ -30,6 +30,17 @@
     sed -i 's/^rdp_layout_us=us$/rdp_layout_us=us,ru/' $out/xrdp_keyboard.ini
     sed -i 's/^rdp_layout_ru=ru$/rdp_layout_ru=us,ru/' $out/xrdp_keyboard.ini
 
+    # Some clients (e.g. Microsoft Remote Desktop for macOS) send keylayout
+    # 0x00000000. No default_rdp_layouts entry equals 0, and the 16-bit
+    # fallback in xrdp_load_keyboard_layout only runs when keylayout has bits
+    # above 0xffff (false for 0), so the lookup fails and xrdp keeps its
+    # hardcoded single-group "us" layout -- the toggle option is applied but
+    # there is no second group to switch to. Map keylayout 0 to us,ru as well;
+    # the 0x0 entry only matches keylayout 0, so it cannot shadow the real
+    # 0x409/0x419 clients.
+    sed -i '/^rdp_layout_pt=0x00000816$/a rdp_layout_none=0x00000000' $out/xrdp_keyboard.ini
+    sed -i '/^rdp_layout_pt=pt$/a rdp_layout_none=us,ru' $out/xrdp_keyboard.ini
+
     printf '%s\n' \
       '[rdp_keyboard_ru]' \
       'keyboard_type=4' \

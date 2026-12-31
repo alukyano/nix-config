@@ -121,6 +121,49 @@ outputs = inputs @ {
           ];
         };
 
+
+      saturn = let
+        username = "alukyano";
+        desktop = "gnome";
+        pkgs-unstable = import nixpkgs-unstable {
+          system = "x86_64-linux";
+          config = {
+            allowUnfree = true;
+          };
+          overlays = [(import ./overlays/desktop/llama-swap.nix)
+                      #(import ./overlays/desktop/stable-diffusion-cpp.nix)
+                      (import ./overlays/common/beellama-cpp.nix)
+                      (import ./overlays/common/llama-cpp.nix)
+                      (import ./overlays/common/tela.nix)
+                      (import ./overlays/common/seppia.nix)
+                      (import ./overlays/common/seppia-tc.nix)            
+                       #(import ./overlays/desktop/civ.nix)
+           ]; 
+        };            
+        specialArgs = {inherit username desktop pkgs-unstable inputs;};
+      in
+        nixpkgs.lib.nixosSystem {
+          inherit specialArgs;
+          system = "x86_64-linux";
+
+          modules = [
+            #sops-nix.nixosModules.sops
+            #hermes-agent.nixosModules.default
+
+            ./hosts/saturn
+            ./users/${username}/nixos.nix
+
+            home-manager.nixosModules.home-manager
+            {
+              home-manager.useGlobalPkgs = true;
+              home-manager.useUserPackages = true;
+
+              home-manager.extraSpecialArgs = inputs // specialArgs;
+              home-manager.users.${username} = import ./users/${username}/home.nix;
+            }
+          ];
+        };
+
       sputnik = let
         username = "alukyano";
         desktop = "gnome";

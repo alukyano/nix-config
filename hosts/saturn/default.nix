@@ -10,24 +10,27 @@
       ./hardware-configuration.nix
       # Include modules    
       ../../modules/common.nix
-      ../../modules/syncthing.nix
       ../../modules/nvidia-prime-amd.nix
       ../../modules/cinnamon-desktop.nix
       ../../modules/desktop.nix
-      ../../modules/games.nix
+      #../../modules/games.nix
       ../../modules/fonts.nix
       ../../modules/netbird.nix
-      ../../modules/rustdesk.nix
+      #../../modules/rustdesk.nix
       ../../modules/remote.nix
       ../../modules/virtualisation.nix
-      ../../modules/wine.nix
+      ../../modules/docker.nix     
+      ../../modules/ai_cuda.nix
+      ../../modules/xrdp.nix
+      ../../modules/ai_agents.nix
+      #../../modules/wine.nix
     ];
   
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  system.stateVersion = "25.11";
+  system.stateVersion = "26.11";
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
     
@@ -35,27 +38,41 @@
     "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
   ];
 
-  nix.settings.substituters = [
-    "https://cache.nixos.org"
-  ];
+  nix.settings = {
+    substituters = [
+      "https://cache.nixos.org"
+    ];
+    connect-timeout = 10;
+    stalled-download-timeout = 15;
+    download-attempts = 3;
+    max-substitution-jobs = 2;
+    http2 = false;
+  };
   
     # Swappiness to reduce swapfile usage.
   boot.kernel.sysctl = { "vm.swappiness" = 10;};
   boot.kernelParams = [ "ipv6.disable=1" ];
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.kernelPackages = pkgs.linuxPackages;
   boot.tmp.useTmpfs = true;
 
   swapDevices = [{
     device = "/swapfile";
-    size = 4 * 1024;
+    size = 16 * 1024;
   }];
-  
-    systemd.sleep.extraConfig = ''
-    AllowSuspend=no
-    AllowHibernation=no
-    AllowHybridSleep=no
-    AllowSuspendThenHibernate=no
-    '';
+ 
+  systemd.services.nix-daemon.environment = { 
+    http_proxy = "http://192.168.55.73:3333"; 
+    https_proxy = "http://192.168.55.73:3333"; 
+    all_proxy = "socks5://192.168.55.73:4444"; 
+  };
+
+  systemd.sleep.settings.Sleep = {
+    AllowSuspend = "no";
+    AllowHibernation = "no";
+    AllowHybridSleep = "no";
+    AllowSuspendThenHibernate = "no";
+  };
+
 
   networking.hostName = "saturn"; # Define your hostname.
   #networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.";

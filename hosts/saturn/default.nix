@@ -125,4 +125,14 @@
     fsType = "none";
     options = ["bind"];
   };
+  fileSystems."/home/alukyano/.shared/tela" = {
+    device = "/home/alukyano/.tela";
+    fsType = "none";
+    options = ["bind"];
+  };
+  fileSystems."/home/alukyano/.shared/temp" = {
+    device = "/home/alukyano/temp";
+    fsType = "none";
+    options = ["bind"];
+  };    
 }

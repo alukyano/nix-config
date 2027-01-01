@@ -101,4 +101,8 @@
     options ="-delete-older-than 7d";
   };
 
+  fileSystems."/home/alukyano/.shared/GGUF" = {
+    device = "/home/alukyano/GGUF";
+    options = [ "bind" ];
+  };
 }

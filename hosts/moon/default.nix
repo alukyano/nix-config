@@ -6,10 +6,8 @@
       ./hardware-configuration.nix
       # Include modules    
       ../../modules/common.nix
-      #../../modules/syncthing.nix
       ../../modules/intel.nix
       ../../modules/cinnamon-desktop.nix
-      #../../modules/xfce-desktop.nix
       ../../modules/desktop.nix
       ../../modules/games.nix
       ../../modules/fonts.nix
@@ -40,7 +38,6 @@
 
   nix.settings = {
     substituters = [
-      "https://tsinghua.edu.cn"
       "https://cache.nixos.org/"
     ];
     connect-timeout = 10;
@@ -75,13 +72,6 @@
     AllowHybridSleep = false;
     AllowSuspendThenHibernate = false;
   };
-  # systemd.sleep.extraConfig = ''
-  #   AllowSuspend=no
-  #   AllowHibernation=no
-  #   AllowHybridSleep=no
-  #   AllowSuspendThenHibernate=no
-  #   '';
-
 
   services.pulseaudio = {
     enable = true;

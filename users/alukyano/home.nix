@@ -24,4 +24,14 @@
     user.name = "alukyano";
     user.email = "alukyano@gmail.com";
   };
+
+  dconf = {
+    enable = true;
+    settings."org/gnome/terminal/legacy/profiles:/:b1dcc9dd-5262-4d8d-a863-c897e6d979b9" = {
+      font = "FiraCode Nerd Font 15";
+      use-system-font = false;
+      allow-bold = true;
+      bold-color = "#ffffff";
+    };
+  };
 }

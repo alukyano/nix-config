@@ -92,6 +92,16 @@
   # key combination reaches it, so remote sessions stay English-only. sources is
   # built as a(ss) (array of tuples) on purpose: a plain Nix list serializes to
   # aas and gsettings then reads the value back as an empty array.
+  #
+  # The two input-source keys are locked because the user dconf database
+  # (~/.config/dconf/user) is the first source in the profile and therefore wins
+  # over this database for any key it defines. Cinnamon writes
+  # org.cinnamon.desktop.input-sources.sources back to the user database, and a
+  # stale single-entry value there ([('xkb','us')]) shadows this profile's
+  # us,ru -- leaving one XKB group, which disables the Ctrl+Shift toggle and
+  # hides the keyboard applet (it hides itself when there is only one source).
+  # A lock in this file-db makes dconf bypass the user database for these keys,
+  # so the profile value always wins.
   programs.dconf.profiles.user.databases = [
     {
       settings = {
@@ -104,6 +114,10 @@
           xkb-options = ["grp:ctrl_shift_toggle" "terminate:ctrl_alt_bksp"];
         };
       };
+      locks = [
+        "/org/cinnamon/desktop/input-sources/sources"
+        "/org/cinnamon/desktop/input-sources/xkb-options"
+      ];
     }
   ];
 

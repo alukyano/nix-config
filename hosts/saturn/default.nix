@@ -60,11 +60,11 @@
     size = 16 * 1024;
   }];
  
-  systemd.services.nix-daemon.environment = { 
-    http_proxy = "http://192.168.55.73:3333"; 
-    https_proxy = "http://192.168.55.73:3333"; 
-    all_proxy = "socks5://192.168.55.73:4444"; 
-  };
+  # systemd.services.nix-daemon.environment = { 
+  #   http_proxy = "http://192.168.55.73:3333"; 
+  #   https_proxy = "http://192.168.55.73:3333"; 
+  #   all_proxy = "socks5://192.168.55.73:4444"; 
+  # };
 
   systemd.sleep.settings.Sleep = {
     AllowSuspend = "no";

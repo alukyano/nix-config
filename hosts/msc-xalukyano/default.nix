@@ -12,32 +12,22 @@
     ./hardware-configuration.nix
     # Include modules
     ../../modules/common.nix
-    #../../modules/syncthing.nix
     ../../modules/nvidia-prime-intel.nix
-    #../../modules/gnome-desktop.nix
-    #../../modules/plasma-desktop.nix
     ../../modules/cinnamon-desktop.nix
-    #../../modules/xfce-desktop.nix
     ../../modules/desktop.nix
     ../../modules/printing.nix
     ../../modules/games.nix
     ../../modules/fonts.nix
     ../../modules/netbird.nix
     ../../modules/gitea.nix
-    #../../modules/rustdesk-unstable.nix
     ../../modules/remote.nix
     ../../modules/virtualisation.nix
     ../../modules/docker.nix
     ../../modules/wine.nix
     ../../modules/ai_cuda.nix
     ../../modules/ai_agents.nix
-    #../../modules/civ.nix
     ../../modules/xrdp.nix
-    #../../modules/hermes/hermes-desktop-local.nix
-    #../../modules/xrdp-wayland.nix
-    #../../modules/n8n.nix
-    #../../modules/adb.nix
-    ../../modules/proxy.nix
+    ../../modules/nfs.nix
     ../../modules/xray.nix
   ];
 
@@ -51,12 +41,12 @@
 
   nix.settings = {
     substituters = [
-      "https://yandex.ru"
       "https://cache.nixos.org/"
     ];
     connect-timeout = 10;
     stalled-download-timeout = 15;
     download-attempts = 3;
+    max-substitution-jobs = 2;
     http2 = false;
   };
 
@@ -173,4 +163,23 @@
   services.xserver.displayManager.startx.enable = true;
 
   services.displayManager.defaultSession = lib.mkForce "cinnamon";
+
+  # Bind-монтируем локальную папку GGUF в ~/.shared, чтобы расшарить её по NFS
+  # (fsType = "none" обязателен для bind-монтирований)
+  fileSystems."/home/alukyano/.shared/GGUF" = {
+    device = "/home/alukyano/GGUF";
+    fsType = "none";
+    options = ["bind"];
+  };
+  fileSystems."/home/alukyano/.shared/tela" = {
+    device = "/home/alukyano/.tela";
+    fsType = "none";
+    options = ["bind"];
+  };
+  fileSystems."/home/alukyano/.shared/temp" = {
+    device = "/home/alukyano/temp";
+    fsType = "none";
+    options = ["bind"];
+  };  
+
 }

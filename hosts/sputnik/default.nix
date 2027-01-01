@@ -17,16 +17,11 @@
       ../../modules/remote.nix
       ../../modules/virtualisation.nix
       ../../modules/docker.nix
-      #../../modules/wine.nix
       ../../modules/ai_cuda.nix
       ../../modules/xrdp.nix
       ../../modules/ai_agents.nix
-      #../../modules/civ.nix
-      ../../modules/gitea.nix
-      #../../modules/hermes.nix
-      #../../modules/n8n.nix
-      #../../modules/adb.nix      
-      #../../modules/proxy.nix 
+      ../../modules/gitea.nix    
+      ../../modules/nfs.nix 
       ../../modules/xray.nix       
     ];
 
@@ -49,6 +44,7 @@
     connect-timeout = 10;
     stalled-download-timeout = 15;
     download-attempts = 3;
+    max-substitution-jobs = 2;
     http2 = false;
   };
  
@@ -123,4 +119,22 @@
 
   #services.xserver.displayManager.defaultSession = "xfce";
   services.displayManager.defaultSession = lib.mkForce "cinnamon";
+
+  # Bind-монтируем локальную папку GGUF в ~/.shared, чтобы расшарить её по NFS
+  # (fsType = "none" обязателен для bind-монтирований)
+  fileSystems."/home/alukyano/.shared/GGUF" = {
+    device = "/home/alukyano/GGUF";
+    fsType = "none";
+    options = ["bind"];
+  };
+  fileSystems."/home/alukyano/.shared/tela" = {
+    device = "/home/alukyano/.tela";
+    fsType = "none";
+    options = ["bind"];
+  };
+  fileSystems."/home/alukyano/.shared/temp" = {
+    device = "/home/alukyano/temp";
+    fsType = "none";
+    options = ["bind"];
+  };    
 }

@@ -23,7 +23,7 @@
       ../../modules/ai_cuda.nix
       ../../modules/xrdp.nix
       ../../modules/ai_agents.nix
-      #../../modules/wine.nix
+      ../../modules/nfs.nix
     ];
   
   # Bootloader.
